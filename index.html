@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous Racing System - Technical Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(to bottom right, #020617, #0f172a, #020617);
+            color: #ffffff;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .main-title {
+            font-size: 4rem;
+            font-weight: 900;
+            letter-spacing: -0.05em;
+            background: linear-gradient(135deg, #ff006e, #00f0ff, #ccff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+        }
+
+        .meta-info {
+            font-size: 0.875rem;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* System Active Badge */
+        .system-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(6, 255, 165, 0.1);
+            border: 1px solid #06ffa5;
+            border-radius: 0.5rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            color: #06ffa5;
+            margin-top: 1rem;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #06ffa5;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            background: rgba(30, 41, 59, 0.5);
+            border: 2px solid transparent;
+            border-radius: 0.75rem;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .tab:hover {
+            background: rgba(51, 65, 85, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, rgba(247, 37, 133, 0.2), rgba(124, 9, 183, 0.2));
+            border-color: #f72585;
+            color: #ffffff;
+            box-shadow: 0 0 30px rgba(247, 37, 133, 0.3);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 2px solid rgba(76, 201, 240, 0.2);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            transform: scale(1.01);
+            border-color: rgba(76, 201, 240, 0.4);
+        }
+
+        /* Why This Matters Boxes */
+        .why-box {
+            background: rgba(6, 255, 165, 0.1);
+            border: 1px solid rgba(6, 255, 165, 0.3);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .why-box h4 {
+            color: #06ffa5;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+            font-weight: bold;
+        }
+
+        .why-box p, .why-box ul {
+            color: #cbd5e1;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+
+        .why-box ul {
+            list-style: none;
+            margin-top: 0.75rem;
+        }
+
+        .why-box li {
+            margin-bottom: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .why-box li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #06ffa5;
+        }
+
+        /* Expandable Sections */
+        .expandable-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header {
+            background: rgba(51, 65, 85, 0.5);
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .section-header:hover {
+            background: rgba(51, 65, 85, 0.8);
+            border-color: #00f0ff;
+        }
+
+        .section-header h3 {
+            font-family: 'Courier New', monospace;
+            font-size: 1.125rem;
+            color: #00f0ff;
+        }
+
+        .chevron {
+            transition: transform 0.3s;
+            color: #00f0ff;
+        }
+
+        .expandable-section.expanded .chevron {
+            transform: rotate(180deg);
+        }
+
+        .section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .expandable-section.expanded .section-content {
+            max-height: 5000px;
+            padding-top: 1rem;
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        /* Text Styles */
+        h2 {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(90deg, #f72585, #7209b7, #4cc9f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            color: #00f0ff;
+            margin-bottom: 0.75rem;
+        }
+
+        h4 {
+            font-size: 1rem;
+            color: #b5179e;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            color: #cbd5e1;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        ul {
+            color: #cbd5e1;
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Code/Mono Text */
+        .mono {
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+        }
+
+        /* Spec Tables */
+        .spec-grid {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.5);
+        }
+
+        .spec-label {
+            color: #94a3b8;
+        }
+
+        .spec-value {
+            color: #ffffff;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Images */
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(71, 85, 105, 0.5);
+        }
+
+        /* Comparison Boxes */
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .comparison-box {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid;
+        }
+
+        .comparison-box.bad {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .comparison-box.good {
+            background: rgba(6, 255, 165, 0.1);
+            border-color: rgba(6, 255, 165, 0.3);
+        }
+
+        .comparison-box h5 {
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .comparison-box.bad h5 {
+            color: #fca5a5;
+        }
+
+        .comparison-box.good h5 {
+            color: #6ee7b7;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(71, 85, 105, 0.3);
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2.5rem;
+            }
+            .subtitle {
+                font-size: 1.125rem;
+            }
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="main-title">AUTONOMOUS RACING SYSTEM</h1>
+            <p class="subtitle">High-Speed Navigation Through Narrow Corridors with Limited Sensing</p>
+            <p class="meta-info">3-Month Course Project • ROS2 Humble • Gazebo Fortress</p>
+            <div class="system-badge">
+                <span class="pulse-dot"></span>
+                SYSTEM ACTIVE
+            </div>
+        </div>
+
+        <!-- Project Context -->
+        <div class="card">
+            <h3>Project Context</h3>
+            <div class="grid-2">
+                <div>
+                    <div class="spec-row">
+                        <span class="spec-label">Institution</span>
+                        <span class="spec-value">New York University</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Team</span>
+                        <span class="spec-value">Team 6A (3 members)</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="spec-row">
+                        <span class="spec-label">Timeline</span>
+                        <span class="spec-value">Fall 2025</span>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Supervisor</span>
+                        <span class="spec-value">Prof. Ali Asghar Arab</span>
+                    </div>
+                </div>
+            </div>
+            
+            <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem;">Team Structure</h4>
+            <div class="grid-2">
+                <div style="padding: 1rem; background: rgba(51, 65, 85, 0.3); border-radius: 0.5rem;">
+                    <strong style="color: #ff6b00;">Nishant Pushparaju</strong>
+                    <p class="mono" style="margin: 0; color: #94a3b8;">Path Planning, Racing Line Optimization</p>
+                </div>
+                <div style="padding: 1rem; background: rgba(76, 201, 240, 0.2); border-radius: 0.5rem; border: 2px solid #00f0ff;">
+                    <strong style="color: #00f0ff;">Vivekananda Swamy Mattam</strong>
+                    <p class="mono" style="margin: 0; color: #94a3b8;">Perception, Sensor Fusion System</p>
+                </div>
+                <div style="padding: 1rem; background: rgba(51, 65, 85, 0.3); border-radius: 0.5rem;">
+                    <strong style="color: #ccff00;">Samyu Kamtam</strong>
+                    <p class="mono" style="margin: 0; color: #94a3b8;">Control, MPPI Tuning</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('overview')">System Overview</div>
+            <div class="tab" onclick="switchTab('localization')">Localization</div>
+            <div class="tab" onclick="switchTab('perception')">Perception</div>
+            <div class="tab" onclick="switchTab('navigation')">Navigation</div>
+            <div class="tab" onclick="switchTab('integration')">Integration</div>
+        </div>
+
+        <!-- Tab Content: Overview -->
+        <div id="overview" class="tab-content active">
+            <div class="card">
+                <h2>SYSTEM OVERVIEW</h2>
+                
+                <div class="why-box">
+                    <h4>WHY THIS MATTERS</h4>
+                    <p>Imagine delivery robots in hospital corridors or warehouse robots between narrow aisles. They need to:</p>
+                    <ul>
+                        <li>Move FAST enough to be useful (not block hallways)</li>
+                        <li>Navigate TIGHT spaces (corridors are only 4-5 feet wide)</li>
+                        <li>Avoid MOVING obstacles (people, carts, other robots)</li>
+                        <li>Use CHEAP sensors (not expensive 360° systems)</li>
+                    </ul>
+                    <p style="margin-top: 1rem; font-style: italic; color: #64748b;">Current solutions can't do all of these at once. Our system tries to solve this.</p>
+                </div>
+
+                <div class="expandable-section" onclick="toggleSection(this)">
+                    <div class="section-header">
+                        <h3>Problem Statement</h3>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <h4>The Technical Challenge</h4>
+                        <p>Autonomous systems for narrow corridors face a fundamental trade-off: existing solutions optimize for either high-speed operation OR tight-space maneuverability—but not both simultaneously.</p>
+                        
+                        <div class="comparison">
+                            <div class="comparison-box bad">
+                                <h5>❌ Standard Nav2</h5>
+                                <ul style="margin-left: 1rem; font-size: 0.875rem;">
+                                    <li>Center line following</li>
+                                    <li>Conservative speeds in turns</li>
+                                    <li>Assumes differential drive or wide spaces</li>
+                                </ul>
+                            </div>
+                            <div class="comparison-box good">
+                                <h5>✓ Our Approach</h5>
+                                <ul style="margin-left: 1rem; font-size: 0.875rem;">
+                                    <li>Racing line (uses 92% width)</li>
+                                    <li>>1.0 m/s through 90° turns</li>
+                                    <li>Ackermann + 90° FOV + dynamic obstacles</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <p style="margin-top: 1rem;"><strong>Research Question:</strong> Can we achieve racing speeds (>1.0 m/s) through narrow corridors (1.2-1.5m) with 90° FOV?</p>
+                    </div>
+                </div>
+
+                <div class="expandable-section" onclick="toggleSection(this)">
+                    <div class="section-header">
+                        <h3>Complete System Architecture</h3>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <p>3-layer architecture integrating localization, perception, and control:</p>
+                        
+                        <div style="margin: 1.5rem 0; padding: 1rem; background: rgba(0, 240, 255, 0.1); border-left: 4px solid #00f0ff; border-radius: 0.5rem;">
+                            <h4 style="color: #00f0ff;">Localization Layer</h4>
+                            <p class="mono">EKF @ 50Hz • SLAM @ 2Hz</p>
+                            <p style="font-size: 0.875rem; margin: 0;">Purpose: Know where we are</p>
+                        </div>
+
+                        <div style="margin: 1.5rem 0; padding: 1rem; background: rgba(185, 23, 158, 0.1); border-left: 4px solid #b5179e; border-radius: 0.5rem;">
+                            <h4 style="color: #b5179e;">Perception Layer</h4>
+                            <p class="mono">Camera @ 30fps • LiDAR @ 10Hz • Optical Flow</p>
+                            <p style="font-size: 0.875rem; margin: 0;">Purpose: See dynamic obstacles</p>
+                        </div>
+
+                        <div style="margin: 1.5rem 0; padding: 1rem; background: rgba(204, 255, 0, 0.1); border-left: 4px solid #ccff00; border-radius: 0.5rem;">
+                            <h4 style="color: #ccff00;">Control Layer</h4>
+                            <p class="mono">Racing Planner • MPPI @ 20Hz • Ackermann @ 100Hz</p>
+                            <p style="font-size: 0.875rem; margin: 0;">Purpose: Follow aggressive paths safely</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="expandable-section" onclick="toggleSection(this)">
+                    <div class="section-header">
+                        <h3>ROS2 Node Graph</h3>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="why-box">
+                            <h4>WHY 60+ NODES?</h4>
+                            <p><strong>What's a "node"?</strong> Think of it like a specialized worker in a factory.</p>
+                            <p>Instead of one giant program doing everything (which would be slow and crash easily), we split the work:</p>
+                            <div style="margin: 1rem 0;">
+                                <p style="color: #6ee7b7; font-weight: bold; margin-bottom: 0.5rem;">Examples of specialized nodes:</p>
+                                <ul>
+                                    <li>Camera node: Only reads camera images</li>
+                                    <li>Optical flow node: Only tracks motion</li>
+                                    <li>MPPI node: Only plans paths</li>
+                                    <li>Controller node: Only sends wheel commands</li>
+                                </ul>
+                            </div>
+                            <p style="margin-top: 1rem;"><strong style="color: #6ee7b7;">Benefits:</strong></p>
+                            <ul>
+                                <li>If one crashes, others keep running</li>
+                                <li>Can run on different computers/processors</li>
+                                <li>Easy to debug (test one worker at a time)</li>
+                            </ul>
+                            <p style="margin-top: 1rem; font-style: italic; color: #64748b;">Like an assembly line: Each station does one job really well!</p>
+                        </div>
+
+                        <h4>60+ ACTIVE ROS2 NODES</h4>
+                        <p>Complete node graph showing all simulation, bridge, localization, perception, navigation, and control nodes.</p>
+                        
+                        <div class="grid-2" style="margin-top: 1.5rem;">
+                            <div>
+                                <h4>KEY TOPICS</h4>
+                                <div class="spec-grid">
+                                    <div class="spec-row">
+                                        <span class="spec-label">/scan</span>
+                                        <span class="spec-value">LiDAR data @ 10Hz</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">/camera/image_raw</span>
+                                        <span class="spec-value">Camera @ 30fps</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">/odom</span>
+                                        <span class="spec-value">Odometry @ 100Hz</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">/odometry/filtered</span>
+                                        <span class="spec-value">EKF output @ 50Hz</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">/cmd_vel</span>
+                                        <span class="spec-value">Velocity commands @ 20Hz</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4>TF FRAMES</h4>
+                                <p class="mono" style="font-size: 0.875rem;">
+                                    world → <span style="color: #b5179e;">map</span> <span style="color: #64748b;">(SLAM)</span><br>
+                                    &nbsp;&nbsp;map → <span style="color: #00f0ff;">odom</span> <span style="color: #64748b;">(SLAM correction)</span><br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;odom → <span style="color: #6ee7b7;">base_link</span> <span style="color: #64748b;">(EKF)</span><br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;base_link → <span style="color: #cbd5e1;">[sensors]</span> <span style="color: #64748b;">(URDF)</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Content: Localization -->
+        <div id="localization" class="tab-content">
+            <div class="card">
+                <h2>LOCALIZATION & MAPPING</h2>
+                <p class="mono">EKF sensor fusion + SLAM Toolbox for robust pose estimation in narrow, repetitive corridor geometry</p>
+
+                <div class="expandable-section" onclick="toggleSection(this)">
+                    <div class="section-header">
+                        <h3>EKF Robot Localization</h3>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="why-box">
+                            <h4>WHY THIS IS NEEDED</h4>
+                            <p><strong style="color: #00f0ff;">The Problem:</strong> Individual sensors are noisy and unreliable:</p>
+                            <ul>
+                                <li>Wheel odometry drifts over time (wheels slip, measurements accumulate error)</li>
+                                <li>IMU has high-frequency noise (shaky readings)</li>
+                            </ul>
+                            <p style="margin-top: 1rem;"><strong style="color: #6ee7b7;">The Solution:</strong> EKF combines both sensors intelligently:</p>
+                            <ul>
+                                <li>Trusts wheel odometry for position (where we are)</li>
+                                <li>Trusts IMU for rotation rate (how fast we're turning)</li>
+                                <li>Result: Smooth, accurate position estimate at 50 times per second</li>
+                            </ul>
+                            <p style="margin-top: 1rem; font-style: italic; color: #64748b;">Think of it like: Your car's GPS + speedometer working together to know exactly where you are.</p>
+                        </div>
+
+                        <h4>ARCHITECTURE OVERVIEW</h4>
+                        <p>Fuses wheel odometry (x, y, yaw) and IMU (yaw rate) at 50Hz using Extended Kalman Filter. Configured for 2D planar motion with robot_localization package.</p>
+
+                        <div class="grid-2" style="margin-top: 1.5rem;">
+                            <div>
+                                <h4>INPUTS</h4>
+                                <p class="mono">• /odom (Twist): x, y, yaw from wheels<br>• /imu/data (Imu): yaw rate from IMU</p>
+                            </div>
+                            <div>
+                                <h4>OUTPUTS</h4>
+                                <p class="mono">• /odometry/filtered @ 50Hz<br>• TF: odom → base_link</p>
+                            </div>
+                        </div>
+
+                        <h4 style="margin-top: 1.5rem;">CONFIGURATION</h4>
+                        <div class="spec-grid">
+                            <div class="spec-row">
+                                <span class="spec-label">Frequency</span>
+                                <span class="spec-value">50 Hz</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-label">Mode</span>
+                                <span class="spec-value">2D planar</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-label">Package</span>
+                                <span class="spec-value">robot_localization</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-label">Config File</span>
+                                <span class="spec-value">ekf_imu_odom.yaml</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="expandable-section" onclick="toggleSection(this)">
+                    <div class="section-header">
+                        <h3>SLAM Toolbox - Mapping Mode</h3>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="why-box">
+                            <h4>WHY WE NEED A MAP</h4>
+                            <p><strong style="color: #00f0ff;">The Problem:</strong> How do you navigate if you don't know the building layout?</p>
+                            <p>Imagine walking through a new building blindfolded, only feeling the walls. You need to:</p>
+                            <ul style="margin-left: 1.5rem;">
+                                <li>1. Remember where walls are (build a mental map)</li>
+                                <li>2. Know your current position on that map</li>
+                                <li>3. Do both at the same time (that's SLAM!)</li>
+                            </ul>
+                            <p style="margin-top: 1rem;"><strong style="color: #6ee7b7;">What SLAM Does:</strong></p>
+                            <ul>
+                                <li>Uses LiDAR to "see" walls and obstacles</li>
+                                <li>Matches current scans to previous ones (loop closure)</li>
+                                <li>Builds accurate 0.05m resolution map while driving</li>
+                            </ul>
+                            <p style="margin-top: 1rem; font-style: italic; color: #64748b;">Like: Making a floor plan while walking through a building, correcting mistakes when you recognize a room.</p>
+                        </div>
+
+                        <h4>MAPPING ARCHITECTURE</h4>
+                        <p>Online asynchronous SLAM with loop closure detection. Builds 0.05m resolution occupancy grid map while simultaneously localizing the robot. Uses Ceres solver for graph optimization.</p>
+
+                        <div class="grid-2" style="margin-top: 1.5rem;">
+                            <div>
+                                <h4>MAPPING PARAMETERS</h4>
+                                <div class="spec-grid">
+                                    <div class="spec-row">
+                                        <span class="spec-label">Resolution</span>
+                                        <span class="spec-value">0.05 m/cell</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Max Laser Range</span>
+                                        <span class="spec-value">3.5m</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Min Travel Distance</span>
+                                        <span class="spec-value">0.10m</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Loop Closure</span>
+                                        <span class="spec-value" style="color: #6ee7b7;">Enabled</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4>OUTPUT</h4>
+                                <p class="mono">• /map (OccupancyGrid)<br>• TF: map → odom @ 50Hz</p>
+                                <h4 style="margin-top: 1rem;">SOLVER</h4>
+                                <p>Ceres (SPARSE_NORMAL_CHOLESKY)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="expandable-section" onclick="toggleSection(this)">
+                    <div class="section-header">
+                        <h3>SLAM Toolbox - Localization Mode</h3>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="why-box">
+                            <h4>WHY USE LOCALIZATION MODE</h4>
+                            <p><strong style="color: #00f0ff;">The Situation:</strong> Once you have a map, you don't need to rebuild it every time!</p>
+                            <p><strong style="color: #fca5a5;">Mapping Mode (First Time):</strong></p>
+                            <ul style="margin-left: 1.5rem; font-size: 0.875rem;">
+                                <li>• Explores unknown building</li>
+                                <li>• Creates map from scratch</li>
+                                <li>• Takes time, uses more computation</li>
+                            </ul>
+                            <p style="margin-top: 1rem;"><strong style="color: #6ee7b7;">Localization Mode (After Map Exists):</strong></p>
+                            <ul style="margin-left: 1.5rem; font-size: 0.875rem;">
+                                <li>• Loads existing map</li>
+                                <li>• Only figures out "where am I on this map?"</li>
+                                <li>• Faster, more precise, less computation</li>
+                            </ul>
+                            <p style="margin-top: 1rem; font-style: italic; color: #64748b;">Like: Using Google Maps with GPS vs. drawing the map yourself while driving.</p>
+                        </div>
+
+                        <h4>LOCALIZATION ARCHITECTURE</h4>
+                        <p>Pure localization mode with pre-built map. No map modification, only pose estimation against known environment.</p>
+
+                        <div class="grid-2" style="margin-top: 1.5rem;">
+                            <div>
+                                <h4>CONFIGURATION</h4>
+                                <div class="spec-grid">
+                                    <div class="spec-row">
+                                        <span class="spec-label">Map File</span>
+                                        <span class="spec-value">narrow_corridor_slam</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Start Pose</span>
+                                        <span class="spec-value">[-3.5, -0.5, -1.51]</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">TF Rate</span>
+                                        <span class="spec-value">50Hz</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Update Interval</span>
+                                        <span class="spec-value">2.0s</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4>FEATURES</h4>
+                                <p>• Higher precision scan matching<br>• No map creation overhead<br>• Consistent global reference frame</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Content: Perception -->
+        <div id="perception" class="tab-content">
+            <div class="card">
+                <h2>PERCEPTION SYSTEM</h2>
+                
+                <div class="why-box">
+                    <h4>WHY THIS IS CRUCIAL</h4>
+                    <p><strong>WHY THIS IS CRUCIAL:</strong> Maps show walls, but people and carts aren't on the map!</p>
+                    <p>Perception detects and tracks moving obstacles in real-time so the robot can avoid collisions with humans, carts, and other robots in the corridor.</p>
+                </div>
+
+                <p><strong style="color: #b5179e;">VIVEK'S PRIMARY CONTRIBUTION:</strong> Complete camera-LiDAR sensor fusion stack (6 nodes, 500+ lines of code)</p>
+                <p class="mono">Method: Optical Flow + Distance Measurement with Ego-Motion Compensation</p>
+
+                <div class="expandable-section" onclick="toggleSection(this)">
+                    <div class="section-header">
+                        <h3>Processing Pipeline</h3>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="why-box">
+                            <h4>WHY CAMERA + LIDAR FUSION?</h4>
+                            <div class="comparison">
+                                <div>
+                                    <p style="color: #fca5a5; font-weight: bold; margin-bottom: 0.5rem;">Camera Alone:</p>
+                                    <ul style="margin-left: 1rem; font-size: 0.875rem;">
+                                        <li>• Can see colors and shapes</li>
+                                        <li>• Detects what the obstacle is</li>
+                                        <li>• But doesn't know HOW FAR</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p style="color: #6ee7b7; font-weight: bold; margin-bottom: 0.5rem;">LiDAR Alone:</p>
+                                    <ul style="margin-left: 1rem; font-size: 0.875rem;">
+                                        <li>• Measures exact distance</li>
+                                        <li>• Knows HOW FAR obstacles are</li>
+                                        <li>• But can't distinguish objects</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <p style="margin-top: 1rem;"><strong style="color: #00f0ff;">Together:</strong> Camera finds the obstacle, LiDAR measures its distance. Best of both worlds!</p>
+                        </div>
+
+                        <h4>4-LAYER ARCHITECTURE</h4>
+                        
+                        <div style="margin: 1.5rem 0; padding: 1rem; background: rgba(247, 37, 133, 0.1); border-left: 4px solid #f72585; border-radius: 0.5rem;">
+                            <h4 style="color: #f72585;">Layer 1: Detection & Ranging</h4>
+                            <p class="mono" style="margin: 0.5rem 0;">obstacle_tracker.py + camera_lidar_fusion.py</p>
+                            <p style="font-size: 0.875rem;">HSV segmentation → Pixel-to-angle mapping → LiDAR distance</p>
+                            <p style="font-size: 0.875rem; margin: 0; color: #6ee7b7;">Output: "Red obstacle at 2.0m, 15° left"</p>
+                        </div>
+
+                        <div style="margin: 1.5rem 0; padding: 1rem; background: rgba(185, 23, 158, 0.1); border-left: 4px solid #b5179e; border-radius: 0.5rem;">
+                            <h4 style="color: #b5179e;">Layer 2: Motion Tracking</h4>
+                            <p class="mono" style="margin: 0.5rem 0;">optical_flow_detector.py</p>
+                            <p style="font-size: 0.875rem;">Farneback optical flow → Dense motion vectors</p>
+                            <p style="font-size: 0.875rem; margin: 0; color: #6ee7b7;">Output: Pixel-level motion in image frame (but includes robot motion)</p>
+                        </div>
+
+                        <div style="margin: 1.5rem 0; padding: 1rem; background: rgba(124, 9, 183, 0.1); border-left: 4px solid #7209b7; border-radius: 0.5rem;">
+                            <h4 style="color: #7209b7;">Layer 3: Ego-Motion Compensation</h4>
+                            <p class="mono" style="margin: 0.5rem 0;">ego_motion_compensator.py</p>
+                            <p style="font-size: 0.875rem;">Subtract robot velocity from optical flow</p>
+                            <p style="font-size: 0.875rem; margin: 0; color: #6ee7b7;">Output: True obstacle velocity in world frame</p>
+                        </div>
+
+                        <div style="margin: 1.5rem 0; padding: 1rem; background: rgba(76, 201, 240, 0.1); border-left: 4px solid #4cc9f0; border-radius: 0.5rem;">
+                            <h4 style="color: #4cc9f0;">Layer 4: Temporal Stability</h4>
+                            <p class="mono" style="margin: 0.5rem 0;">direction_classifier.py + velocity_estimator.py</p>
+                            <p style="font-size: 0.875rem;">15-frame voting (40% threshold) → Stable direction + Final velocity</p>
+                            <p style="font-size: 0.875rem; margin: 0; color: #6ee7b7;">Output: "Approaching at 0.5 m/s"</p>
+                        </div>
+
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(6, 255, 165, 0.1); border-radius: 0.5rem; border: 1px solid rgba(6, 255, 165, 0.3);">
+                            <h4 style="color: #06ffa5;">RESULT</h4>
+                            <p>System detects: 0.5 m/s obstacle + 1.0 m/s robot = <strong style="color: #fff;">1.5 m/s closing speed</strong></p>
+                            <p style="margin: 0;">At 2.0m distance: <strong style="color: #fff;">1.3 seconds to collision</strong></p>
+                        </div>
+
+                        <p class="mono" style="margin-top: 1rem; text-align: center; font-weight: bold;">6 nodes • 500+ lines of code • 20-25 fps processing</p>
+                    </div>
+                </div>
+
+                <div class="expandable-section" onclick="toggleSection(this)">
+                    <div class="section-header">
+                        <h3>Technical Specifications</h3>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="grid-2">
+                            <div>
+                                <h4>CAMERA</h4>
+                                <div class="spec-grid">
+                                    <div class="spec-row">
+                                        <span class="spec-label">Resolution</span>
+                                        <span class="spec-value">640×480</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Frame Rate</span>
+                                        <span class="spec-value">30 fps</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">FOV</span>
+                                        <span class="spec-value">62.2°</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Mount Height</span>
+                                        <span class="spec-value">0.10 m</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Calibration</span>
+                                        <span class="spec-value">275 px/m</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4>LIDAR</h4>
+                                <div class="spec-grid">
+                                    <div class="spec-row">
+                                        <span class="spec-label">FOV</span>
+                                        <span class="spec-value">90°</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Range</span>
+                                        <span class="spec-value">0.1-3.5m</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Samples</span>
+                                        <span class="spec-value">360 @ 10Hz</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Mount Height</span>
+                                        <span class="spec-value">0.075 m</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h4 style="margin-top: 1.5rem;">PERFORMANCE</h4>
+                        <div class="spec-grid">
+                            <div class="spec-row">
+                                <span class="spec-label">Processing Rate</span>
+                                <span class="spec-value">20-25 fps</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-label">Min Detectable Motion</span>
+                                <span class="spec-value">0.01 m/s</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-label">System Latency</span>
+                                <span class="spec-value">~50-60 ms</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Content: Navigation -->
+        <div id="navigation" class="tab-content">
+            <div class="card">
+                <h2>NAVIGATION & CONTROL</h2>
+                
+                <div class="why-box">
+                    <h4>WHY SMART NAVIGATION MATTERS</h4>
+                    <p>Most robots just stay in the center of corridors and slow down at every turn. We do something smarter:</p>
+                    <ul>
+                        <li><strong>Racing Line:</strong> Take turns like F1 drivers (wide entry, cut apex, wide exit)</li>
+                        <li><strong>MPPI Controller:</strong> Think 2000 possible paths ahead, pick safest + fastest</li>
+                        <li><strong>Result:</strong> Faster delivery times, smoother rides, no sudden stops</li>
+                    </ul>
+                </div>
+
+                <div class="expandable-section" onclick="toggleSection(this)">
+                    <div class="section-header">
+                        <h3>Racing Line Planner</h3>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="why-box">
+                            <h4>WHY NOT JUST STAY IN THE CENTER?</h4>
+                            <div class="comparison">
+                                <div class="comparison-box bad">
+                                    <h5>❌ Traditional (Center Line)</h5>
+                                    <ul style="margin-left: 1rem; font-size: 0.875rem;">
+                                        <li>• Robot stays in corridor center</li>
+                                        <li>• Must slow down significantly at turns</li>
+                                        <li>• Sharp steering angle needed</li>
+                                        <li>• Result: SLOW navigation (0.3-0.5 m/s)</li>
+                                    </ul>
+                                </div>
+                                <div class="comparison-box good">
+                                    <h5>✓ Racing Line (Our Approach)</h5>
+                                    <ul style="margin-left: 1rem; font-size: 0.875rem;">
+                                        <li>• Start wide (outside of turn)</li>
+                                        <li>• Cut to inside at apex (tightest point)</li>
+                                        <li>• Exit wide on the other side</li>
+                                        <li>• Result: FAST navigation (>1.0 m/s)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <p style="margin-top: 1rem; font-style: italic; color: #64748b;">Think of it like: Driving on a highway on-ramp. You don't hug the inside — you take a smooth wide arc!</p>
+                        </div>
+
+                        <h4>ARCHITECTURE OVERVIEW</h4>
+                        <p>Nav2 Global Planner plugin that loads pre-computed F1-style racing line. Uses convex optimization with Ackermann constraints to generate outside-inside-outside cornering geometry utilizing 92% of track width.</p>
+
+                        <div class="grid-2" style="margin-top: 1.5rem;">
+                            <div>
+                                <h4>OPTIMIZATION APPROACH</h4>
+                                <p class="mono" style="font-size: 0.875rem;">
+                                    • Method: Convex optimization (CVXPY)<br>
+                                    • Geometry: Outside-inside-outside<br>
+                                    • Track Usage: 92%<br>
+                                    • Min Radius: 0.597m<br>
+                                    • Waypoints: 100 points
+                                </p>
+                            </div>
+                            <div>
+                                <h4>INTEGRATION</h4>
+                                <p class="mono" style="font-size: 0.875rem;">
+                                    • Plugin: RacingLinePlanner<br>
+                                    • Format: nav_msgs/Path (YAML)<br>
+                                    • Loading: Once at startup<br>
+                                    • Served to: MPPI controller
+                                </p>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(255, 107, 0, 0.1); border-left: 4px solid #ff6b00; border-radius: 0.5rem;">
+                            <p class="mono" style="margin: 0; color: #ff6b00;"><strong>Team Contribution:</strong> Racing line optimization developed by path planning team member (Nishant). Integrated into Nav2 global planner.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="expandable-section" onclick="toggleSection(this)">
+                    <div class="section-header">
+                        <h3>MPPI Controller</h3>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="why-box">
+                            <h4>WHY MPPI (MODEL PREDICTIVE CONTROL)?</h4>
+                            <p><strong style="color: #00f0ff;">The Challenge:</strong> At high speeds, by the time you see an obstacle, it's too late to react!</p>
+                            <div class="comparison" style="margin-top: 1rem;">
+                                <div class="comparison-box bad">
+                                    <h5>❌ Simple Controller (PID)</h5>
+                                    <ul style="margin-left: 1rem; font-size: 0.875rem;">
+                                        <li>• Only looks at current moment</li>
+                                        <li>• "I need to turn NOW!"</li>
+                                        <li>• Results in jerky, reactive movements</li>
+                                    </ul>
+                                </div>
+                                <div class="comparison-box good">
+                                    <h5>✓ MPPI (Predictive)</h5>
+                                    <ul style="margin-left: 1rem; font-size: 0.875rem;">
+                                        <li>• Simulates 2000 paths 2.8s ahead</li>
+                                        <li>• "Where will I be in 3 seconds?"</li>
+                                        <li>• Picks fastest AND safest path</li>
+                                        <li>• Results in smooth, confident movements</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <p style="margin-top: 1rem; font-style: italic; color: #64748b;">Like chess: Don't just react to the current move — think several moves ahead!</p>
+                        </div>
+
+                        <div class="grid-2" style="margin-top: 1.5rem;">
+                            <div>
+                                <h4>SAMPLING PARAMETERS</h4>
+                                <div class="spec-grid">
+                                    <div class="spec-row">
+                                        <span class="spec-label">Samples</span>
+                                        <span class="spec-value">2000 trajectories</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Timesteps</span>
+                                        <span class="spec-value">56 × 0.05s = 2.8s</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Update Rate</span>
+                                        <span class="spec-value">20 Hz</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4>CRITIC WEIGHTS</h4>
+                                <div class="spec-grid">
+                                    <div class="spec-row">
+                                        <span class="spec-label">PathFollow</span>
+                                        <span class="spec-value">15.0</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">PathAlign</span>
+                                        <span class="spec-value">12.0</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Obstacles</span>
+                                        <span class="spec-value">10.0</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Goal</span>
+                                        <span class="spec-value">8.0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(76, 201, 240, 0.1); border-left: 4px solid #4cc9f0; border-radius: 0.5rem;">
+                            <p class="mono" style="margin: 0; color: #4cc9f0;"><strong>Team Contribution:</strong> MPPI parameters collaboratively tuned by control team member (Samyu). Perception data integrated into local costmap for dynamic obstacle costs.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="expandable-section" onclick="toggleSection(this)">
+                    <div class="section-header">
+                        <h3>Ackermann Steering Controller</h3>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="why-box">
+                            <h4>WHY ACKERMANN STEERING?</h4>
+                            <p><strong style="color: #00f0ff;">The Problem:</strong> Different steering systems = different turning capabilities</p>
+                            <div class="comparison" style="margin-top: 1rem;">
+                                <div>
+                                    <p style="color: #fca5a5; font-weight: bold; margin-bottom: 0.5rem;">Differential Drive (like Roomba):</p>
+                                    <ul style="margin-left: 1rem; font-size: 0.875rem;">
+                                        <li>• Two wheels, can spin in place</li>
+                                        <li>• Great for tight spaces</li>
+                                        <li>• But: Can't go fast, wheels slip</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p style="color: #6ee7b7; font-weight: bold; margin-bottom: 0.5rem;">Ackermann (like a car):</p>
+                                    <ul style="margin-left: 1rem; font-size: 0.875rem;">
+                                        <li>• Front wheels steer, back wheels drive</li>
+                                        <li>• Can't spin in place (minimum radius)</li>
+                                        <li>• But: Smooth, stable at high speeds</li>
+                                        <li>• Perfect for corridor racing!</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <p style="margin-top: 1rem; font-style: italic; color: #64748b;">Think: You wouldn't drive a go-kart (differential) on a highway — you need a real car (Ackermann)!</p>
+                        </div>
+
+                        <h4>ARCHITECTURE OVERVIEW</h4>
+                        <p>ros2_control Ackermann steering controller for 4-wheel RC car. Converts velocity commands to wheel steering angles and traction velocities based on vehicle geometry. 100Hz update for precise control.</p>
+
+                        <div class="grid-2" style="margin-top: 1.5rem;">
+                            <div>
+                                <h4>VEHICLE GEOMETRY</h4>
+                                <div class="spec-grid">
+                                    <div class="spec-row">
+                                        <span class="spec-label">Wheelbase</span>
+                                        <span class="spec-value">0.1869m</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Track Width</span>
+                                        <span class="spec-value">0.137m</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Wheel Radius</span>
+                                        <span class="spec-value">0.055m</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Max Steering</span>
+                                        <span class="spec-value">30° (0.524 rad)</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Min Turn Radius</span>
+                                        <span class="spec-value">~0.55m</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4>CONTROLLER CONFIG</h4>
+                                <div class="spec-grid">
+                                    <div class="spec-row">
+                                        <span class="spec-label">Update Rate</span>
+                                        <span class="spec-value">100 Hz</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Open Loop</span>
+                                        <span class="spec-value">false (closed-loop)</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Position Feedback</span>
+                                        <span class="spec-value" style="color: #6ee7b7;">enabled</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Input Topic</span>
+                                        <span class="spec-value">/cmd_vel</span>
+                                    </div>
+                                    <div class="spec-row">
+                                        <span class="spec-label">Output Topic</span>
+                                        <span class="spec-value">/odom</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Content: Integration -->
+        <div id="integration" class="tab-content">
+            <div class="card">
+                <h2>SYSTEM INTEGRATION</h2>
+                
+                <div class="why-box">
+                    <h4>WHY IS INTEGRATION THE HARDEST PART?</h4>
+                    <p>Each component works perfectly alone, but when you connect 60+ nodes together:</p>
+                    <ul>
+                        <li>Different update rates (Camera 30Hz, LiDAR 10Hz, Controller 100Hz) must sync</li>
+                        <li>Message types don't match (Twist vs TwistStamped)</li>
+                        <li>Coordinate frames drift (map vs odom vs base_link)</li>
+                        <li>Timing issues cause "transform lookup failed" errors</li>
+                    </ul>
+                    <p style="margin-top: 1rem; font-style: italic; color: #64748b;">Like an orchestra: Each musician is skilled, but they need a conductor to play together!</p>
+                </div>
+
+                <p class="mono">Complete ROS2 stack with 60+ nodes across simulation, localization, perception, navigation, and control</p>
+
+                <div class="expandable-section" onclick="toggleSection(this)">
+                    <div class="section-header">
+                        <h3>Integration Challenges Solved</h3>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <div style="margin: 1rem 0; padding: 1rem; background: rgba(247, 37, 133, 0.1); border-left: 4px solid #f72585; border-radius: 0.5rem;">
+                            <h4 style="color: #f72585;">1. Lifecycle Management</h4>
+                            <p><strong>Solution:</strong> Implemented proper configure→activate→cleanup transitions for Nav2 nodes</p>
+                            <p style="margin: 0; color: #6ee7b7;"><strong>Impact:</strong> Prevented map_server crashes and state inconsistencies</p>
+                        </div>
+
+                        <div style="margin: 1rem 0; padding: 1rem; background: rgba(185, 23, 158, 0.1); border-left: 4px solid #b5179e; border-radius: 0.5rem;">
+                            <h4 style="color: #b5179e;">2. Topic Stamping</h4>
+                            <p><strong>Solution:</strong> Created twist_to_stamper bridge node to convert Twist → TwistStamped</p>
+                            <p style="margin: 0; color: #6ee7b7;"><strong>Impact:</strong> Enabled Ackermann controller to work with Nav2 velocity commands</p>
+                        </div>
+
+                        <div style="margin: 1rem 0; padding: 1rem; background: rgba(124, 9, 183, 0.1); border-left: 4px solid #7209b7; border-radius: 0.5rem;">
+                            <h4 style="color: #7209b7;">3. TF Tree Synchronization</h4>
+                            <p><strong>Solution:</strong> Tuned EKF/SLAM timing and buffer durations for smooth map→odom→base_link chain</p>
+                            <p style="margin: 0; color: #6ee7b7;"><strong>Impact:</strong> Eliminated lookup failures and transform latency issues</p>
+                        </div>
+
+                        <div style="margin: 1rem 0; padding: 1rem; background: rgba(86, 11, 173, 0.1); border-left: 4px solid #560bad; border-radius: 0.5rem;">
+                            <h4 style="color: #560bad;">4. Gazebo Communication</h4>
+                            <p><strong>Solution:</strong> Configured ros_gz_bridge with bidirectional message passing and clock synchronization</p>
+                            <p style="margin: 0; color: #6ee7b7;"><strong>Impact:</strong> Stable sim-ROS2 communication with proper time handling</p>
+                        </div>
+
+                        <div style="margin: 1rem 0; padding: 1rem; background: rgba(76, 201, 240, 0.1); border-left: 4px solid #4cc9f0; border-radius: 0.5rem;">
+                            <h4 style="color: #4cc9f0;">5. Perception Integration</h4>
+                            <p><strong>Solution:</strong> Mapped /perception/obstacles to local costmap obstacle layer with proper coordinate transforms</p>
+                            <p style="margin: 0; color: #6ee7b7;"><strong>Impact:</strong> Dynamic obstacles influence MPPI planning decisions in real-time</p>
+                        </div>
+
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(6, 255, 165, 0.1); border-left: 4px solid #06ffa5; border-radius: 0.5rem;">
+                            <p class="mono" style="margin: 0; color: #06ffa5;"><strong>Vivek's Contribution:</strong> Integration lead, debugged 60+ nodes, resolved lifecycle/TF/bridge issues</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="expandable-section" onclick="toggleSection(this)">
+                    <div class="section-header">
+                        <h3>Latency Analysis</h3>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <h4>END-TO-END DATA FLOW</h4>
+                        
+                        <div style="margin: 1rem 0;">
+                            <div style="margin-bottom: 1rem; padding: 1rem; background: rgba(51, 65, 85, 0.5); border-radius: 0.5rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span><strong>Perception:</strong> Camera capture + Processing</span>
+                                    <span class="spec-value">~50-60ms</span>
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 1rem; padding: 1rem; background: rgba(51, 65, 85, 0.5); border-radius: 0.5rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span><strong>Planning:</strong> Costmap update + MPPI optimization</span>
+                                    <span class="spec-value">~70ms</span>
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 1rem; padding: 1rem; background: rgba(51, 65, 85, 0.5); border-radius: 0.5rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span><strong>Control:</strong> Velocity smoother + Ackermann</span>
+                                    <span class="spec-value">~20ms</span>
+                                </div>
+                            </div>
+
+                            <div style="padding: 1.5rem; background: rgba(6, 255, 165, 0.1); border-radius: 0.5rem; border: 2px solid #06ffa5;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-weight: bold; font-size: 1.25rem;">END-TO-END LATENCY (Estimated):</span>
+                                    <span style="font-size: 2rem; font-weight: 900; color: #06ffa5;">~200ms</span>
+                                </div>
+                                <p style="margin: 0.5rem 0 0 0; font-size: 0.875rem; color: #64748b;">Camera capture → Perception processing → Planning → Control → Gazebo actuation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="expandable-section" onclick="toggleSection(this)">
+                    <div class="section-header">
+                        <h3>System Specifications</h3>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <h4>VERIFIED SYSTEM SPECS</h4>
+                        <p style="font-size: 0.875rem; font-style: italic; color: #64748b; margin-bottom: 1rem;">From actual configuration files</p>
+                        
+                        <div class="grid-2">
+                            <div>
+                                <div class="spec-row">
+                                    <span class="spec-label">EKF Frequency</span>
+                                    <span class="spec-value" style="color: #6ee7b7;">50 Hz ✓</span>
+                                </div>
+                                <div class="spec-row">
+                                    <span class="spec-label">SLAM Resolution</span>
+                                    <span class="spec-value" style="color: #6ee7b7;">0.05 m ✓</span>
+                                </div>
+                                <div class="spec-row">
+                                    <span class="spec-label">Controller Rate</span>
+                                    <span class="spec-value" style="color: #6ee7b7;">20 Hz ✓</span>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="spec-row">
+                                    <span class="spec-label">MPPI Samples</span>
+                                    <span class="spec-value" style="color: #6ee7b7;">2000 ✓</span>
+                                </div>
+                                <div class="spec-row">
+                                    <span class="spec-label">Racing Track Usage</span>
+                                    <span class="spec-value" style="color: #6ee7b7;">92% ✓</span>
+                                </div>
+                                <div class="spec-row">
+                                    <span class="spec-label">Total Nodes</span>
+                                    <span class="spec-value" style="color: #6ee7b7;">60+ ✓</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Team 6A • Fall 2025 • New York University</p>
+            <p>ROS2 Humble + Gazebo Fortress • Autonomous Racing System</p>
+            <p style="margin-top: 1rem; font-size: 0.75rem;">
+                Supervisor: Prof. Ali Asghar Arab<br>
+                Nishant Pushparaju • Vivekananda Swamy Mattam • Samyu Kamtam
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabId).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Expandable sections
+        function toggleSection(element) {
+            element.classList.toggle('expanded');
+        }
+
+        // Initialize - expand first section of each tab
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.tab-content').forEach(tabContent => {
+                const firstSection = tabContent.querySelector('.expandable-section');
+                if (firstSection) {
+                    firstSection.classList.add('expanded');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
